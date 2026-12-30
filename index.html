@@ -211,7 +211,7 @@ option{color:#222}
   <main id="main">
     <div id="top"></div>
     <div id="note" role="status"></div>
-    <div id="view"><p class="empty">Opening your planner…</p></div>
+    <div id="view"><p class="empty">Opening your planner…</p><noscript><p class="card">This preview cannot run the planner. Open the file in a browser such as Chrome, Edge or Safari.</p></noscript></div>
   </main>
 </div>
 <nav id="tabs" aria-label="Main sections"></nav>
@@ -323,11 +323,13 @@ function took(list, live) {
   status(); if (diff || first) { scene(); draw(); }
 }
 function goLocal(msg) {
-  S.mode = 'local'; let l = []; try { l = JSON.parse(store.get('planner-2027') || '[]'); } catch (e) {}
+  S.mode = 'local'; let l = null; try { l = JSON.parse(store.get('planner-2027')); } catch (e) {}
+  if (!l) l = window.PLANNER_START || [];
+  if (!store.set('planner-test', '1')) msg = 'This preview cannot save. Open the file in a browser such as Chrome, Edge or Safari before you write in it.';
   took(l, true); note(msg); if (!l.length) draw();
 }
 async function connect() {
-  if (!window.claude || !window.claude.use) return goLocal('This copy saves on this device only. Open your private planner link to save everywhere.');
+  if (!window.claude || !window.claude.use) return goLocal('This copy saves in this browser only. Your private planner link saves everywhere.');
   const slow = setTimeout(() => note('Your planner is taking a while to load. It will appear as soon as the connection is back.'), 10000);
   const use = n => window.claude.use(n).catch(() => null);
   use('assets').then(a => { S.assets = a; draw(); }); use('downloads').then(d => S.dl = d);
